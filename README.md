@@ -226,7 +226,7 @@ For maintainers. Needs a `riscos-linux` checkout beside this one (or
 
     make zip                     # build/riscos-x86_64-usb.zip
     make check-release
-    make publish TAG=v0.1.0      # DRY=1 to preview
+    make publish TAG=v1.0.0      # DRY=1 to preview
 
 `make zip` takes the image as built, turns off the development login (sshd at boot,
 with a known root password) and zips the result. It does not rebuild the image.

@@ -1,6 +1,6 @@
 # Changes
 
-## v0.1.0
+## v1.0.0
 
 First test release of the x86-64 USB image.
 
