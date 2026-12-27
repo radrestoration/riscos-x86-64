@@ -163,11 +163,11 @@ SSH off again, `rm /etc/ssh/riscos-sshd` and restart.
 
 The RISC OS desktop and most applications are ARM and run through
 emulation. `HardDisc4.Demo64-x86` has instead programs that are still
-built as RISC OS, but compiled to x86-64 code* so they can run direct
+built as RISC OS, but compiled to x86-64 code<sup>\*</sup> so they can run direct
 on the host processor:
 
-* The format is actually x32 which 64-bit but with 32-bit pointers. This should not be
-confused with the -m32 option, which builds 32-bit x86 binaries. 
+<sub>\* The format is actually x32, which is 64-bit code with 32-bit pointers. It should not be
+confused with the `-m32` option, which builds 32-bit x86 binaries.</sub>
 
 | Program | |
 |---|---|
