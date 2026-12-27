@@ -1,0 +1,8 @@
+theme: jekyll-theme-minimal
+title: RISC OS on Linux for x86-64 PCs
+description: RISC OS 5 as a bootable USB image for Intel and AMD PCs and laptops
+
+# local previews only: the release build is not part of the site
+exclude:
+  - build
+  - Makefile

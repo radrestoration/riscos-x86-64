@@ -1,30 +1,37 @@
 # RISC OS on Linux for x86-64 PCs
 
 RISC OS 5 as a bootable USB image for ordinary 64-bit Intel and AMD PCs and
-laptops (2010 onwards, BIOS or UEFI). It runs on Debian 13 and Debian's own
+laptops (BIOS or UEFI). It runs on Debian 13 and Debian's own
 kernel, so graphics, Wi-Fi, Ethernet, sound, USB, touchpads, SATA and NVMe use
 the drivers Linux already has. Start it from the stick, or install it to the
 machine's disk.
 
 This is an **early test release**. Please report what does and doesn't work,
-with the make and model of your machine, in the repository's Issues.
+with the make and model of your machine, in the [issue tracker](https://github.com/radrestoration/riscos-x86-64/issues).
 
 Published by Rad Restoration. Source code is not kept here: see
 [Source and licences](#source-and-licences).
 
-<!-- Screenshots: put PNGs in screenshots/ and show them here, e.g.
-![The desktop](screenshots/desktop.png)
--->
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/desktop.png" alt="The desktop, with Apps and the x86-64 programs" width="45%">
+  <img src="screenshots/openttd.png" alt="OpenTTD running on the desktop" width="45%">
+  <img src="screenshots/netsurf.png" alt="NetSurf" width="45%">
+  <img src="screenshots/benchmark.png" alt="The benchmark built for ARM and for x86-64" width="45%">
+</p>
+
+Taken in a virtual machine. The benchmark figures are from that machine; yours will differ.
 
 ## What you need
 
-* A 64-bit Intel or AMD PC or laptop.
+* A 64-bit Intel or AMD PC or laptop with 1 GB of memory or more.
 * A USB stick of 4 GB or more. **Everything on it will be erased.**
 
 ## Getting started
 
 1. Download `riscos-x86_64-usb-<version>.zip` from
-   [Releases](../../releases). `SHA256SUMS` there lists its checksum.
+   [Releases](https://github.com/radrestoration/riscos-x86-64/releases). `SHA256SUMS` there lists its checksum.
 2. Write it to the stick. [balenaEtcher](https://etcher.balena.io/) takes the
    zip as it is. With other tools, unzip it first and write the `.img`
    (Rufus: DD mode). On Linux:
@@ -35,8 +42,9 @@ Published by Rad Restoration. Source code is not kept here: see
    Replace `/dev/sdX` with the stick. Check it carefully: `dd` overwrites
    whatever you name.
 3. Start the machine from the stick, using its boot menu (often F12, Esc or F2
-   at power-on). BIOS ("legacy", "CSM") and UEFI both work, with Secure Boot on
-   or off.
+   at power-on). BIOS ("legacy", "CSM") and UEFI both work. The image uses Debian's
+   signed Secure Boot files, but not every machine may accept them: if yours
+   refuses, turn Secure Boot off.
 4. Choose `RISC OS on Linux` from the menu, or wait three seconds. The second
    entry shows all the kernel's messages, for when something is wrong.
 
@@ -101,6 +109,8 @@ keeps multitasking while they compute; `LinuxOff` goes back.
 
 ## Known limits
 
+* Some older firmware refuses Debian's Secure Boot files; turn Secure Boot off.
+  Seen on a Toshiba Satellite L855, which refuses Debian's own installer too.
 * Installing beside another system, or into an existing partition, is not
   supported.
 * The installer can't use more than 2 TB of a disk.

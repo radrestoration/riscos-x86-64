@@ -1,2 +1,4 @@
 build/
 tools.cfg
+_site/
+.jekyll-cache/
