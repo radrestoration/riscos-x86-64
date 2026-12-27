@@ -6,11 +6,20 @@ kernel, so graphics, Wi-Fi, Ethernet, sound, USB, touchpads, SATA and NVMe use
 the drivers Linux already has. Start it from the stick, or install it to the
 machine's disk.
 
-This is an **early test release**. Please report what does and doesn't work,
+This is an **experimental release**. Please report what does and doesn't work,
 with the make and model of your machine, in the [issue tracker](https://github.com/radrestoration/riscos-x86-64/issues).
 
 Published by Rad Restoration. Source code is not kept here: see
 [Source and licences](#source-and-licences).
+
+## Credits
+
+This builds on [RISC OS on Linux](https://github.com/adyoull/riscos-linux) by
+Andrew Youll, which in turn builds on Timothy Baldwin's
+[Linux port of RISC OS](https://github.com/TimothyEBaldwin/RISC_OS_Linux_Source).
+RISC OS is from [RISC OS Open](https://www.riscosopen.org/).
+
+This work is being done in coordination with projects by [Andrew Youll](https://github.com/adyoull/) and [David Sharp](https://github.com/davidpsharp/).
 
 ## Screenshots
 
@@ -21,12 +30,31 @@ Published by Rad Restoration. Source code is not kept here: see
   <img src="screenshots/benchmark.png" alt="The benchmark built for ARM and for x86-64" width="45%">
 </p>
 
-Taken in a virtual machine. The benchmark figures are from that machine; yours will differ.
-
 ## What you need
 
 * A 64-bit Intel or AMD PC or laptop with 1 GB of memory or more.
 * A USB stick of 4 GB or more. **Everything on it will be erased.**
+
+## What this is
+
+RISC OS 5.31 (ROOL's development version, in the Linux port) with ROOL's 5.30 applications disc and extras from
+the Raspberry Pi disc, running under QEMU on top of a minimal Debian Linux base. It should work on most 64-bit PCs
+from the last 20 years or so. Intel Macs may work, but none has been tried.
+
+The setup is broadly like the Classic environment in Mac OS X, although there are lots of differences in the
+details.
+
+This image also contains some experimental items compiled directly to x86-64, more on that below, which will be interesting 
+if you are familiar with RISC OS already. 
+
+## Things worth knowing about RISC OS
+
+RISC OS is heavily mouse-driven - there's limited keyboard control, and so you will 
+need a three-button input method, since menu is on the middle button, and you need this to do anything useful. 
+
+You should also understand that RISC OS is primarily (although there are some exceptions) a cooperatively multitasking
+operating system, and memory protection has never been its strong point. Nevertheless, the user interface is generally
+considered very powerful, and if you've not used RISC OS before, it's a chance to see something different. 
 
 ## Getting started
 
@@ -42,17 +70,52 @@ Taken in a virtual machine. The benchmark figures are from that machine; yours w
    Replace `/dev/sdX` with the stick. Check it carefully: `dd` overwrites
    whatever you name.
 3. Start the machine from the stick, using its boot menu (often F12, Esc or F2
-   at power-on). BIOS ("legacy", "CSM") and UEFI both work. The image uses Debian's
+   at power-on; on a Mac, hold Option). BIOS ("legacy", "CSM") and UEFI both work. The image uses Debian's
    signed Secure Boot files, but not every machine may accept them: if yours
    refuses, turn Secure Boot off.
 4. Choose `RISC OS on Linux` from the menu, or wait three seconds. The second
    entry shows all the kernel's messages, for when something is wrong.
 
 On the first start the system grows to fill the stick. What you save, and the
-Wi-Fi networks you join, stay on it. To set up Wi-Fi, use the network icon or
-the Linux network plug-in in Configure.
+Wi-Fi networks you join, stay on it.
+
+## Setting up the network and keyboard
+
+Both are in Configuration: open `HardDisc4` from the icon bar, then
+double-click `!Boot`.
+
+### Network
+
+Choose **Linux network**. (The icon called just "Network" is RISC OS's own, and
+is not the one to use here.)
+
+<p align="center">
+  <img src="screenshots/linux-network.png" alt="The Linux network window" width="45%">
+</p>
+
+A wired connection with DHCP needs nothing doing. For Wi-Fi:
+
+1. Click `Scan...` and choose your network, or type its name in `Network`.
+2. Type the password, and your two-letter `Country` code (GB, US, DE...).
+3. Click `Set`.
+
+`Status`, at the bottom of the window, shows the address once you are
+connected. The `Discs` icon for file sharing appears on the icon bar shortly
+after that. WPA3-only networks are not supported. The Wi-Fi password is kept as
+plain text on the stick or disk.
+
+To give the machine a fixed address, choose `Manual` and fill in the address,
+netmask, gateway and DNS.
+
+### Keyboard layout
+
+The layout is **UK** to begin with. Choose **Keyboard**, click the menu button
+beside the `Keyboard` box, pick yours (for example `USA`), and click `Set`.
 
 ## Mouse and keys
+
+RISC OS has no menu bar: programs' menus, including how to save and quit, come
+from the **middle button** over a window or icon.
 
 | | |
 |---|---|
@@ -67,13 +130,19 @@ the Linux network plug-in in Configure.
 
 **This erases the whole disk.** It cannot yet install beside another system.
 
-In RISC OS, type `*Linux` for a Linux shell (the first time, it asks you to
-choose a root password), then:
+Open a Linux root shell in either of these ways (the first time, it asks you to
+choose a root password):
+
+* open `!RiSH` (in Apps) and choose "Root shell" from its icon bar menu; or
+* press F12 (or open a task window) and type `*Linux`.
+
+Then run:
 
     riscos-install
 
 It lists the disks, asks which one, has you type its name to confirm, and asks
-for a name for the machine and whether to run an SSH server. The disk it makes
+for a name for the machine and whether to run an SSH server (if so, for the root
+password to log in with). The disk it makes
 starts by BIOS and by UEFI. Remove the stick and restart.
 
 ## Turning on SSH
@@ -129,18 +198,12 @@ partition and in `HardDisc4.Documents.Licences`.
   side, RISC OS modules, the QEMU changes, the image build and the installer
 * [riscos-rolpkg](https://github.com/radrestoration/riscos-rolpkg): the RISC OS
   packages
+<!--
 * [riscos-crossdev](https://github.com/radrestoration/riscos-crossdev): the
   compiler and libraries
 * [riscos-recipes](https://github.com/radrestoration/riscos-recipes): the
   x86-64 ports of OpenTTD, NetSurf and others
-
-## Credits
-
-This builds on [RISC OS on Linux](https://github.com/adyoull/riscos-linux) by
-Andrew Youll, which in turn builds on Timothy Baldwin's
-[Linux port of RISC OS](https://github.com/TimothyEBaldwin/RISC_OS_Linux_Source).
-RISC OS is from [RISC OS Open](https://www.riscosopen.org/). The x86-64 image
-is published by Rad Restoration.
+-->
 
 ## Making a release
 
