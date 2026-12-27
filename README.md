@@ -159,11 +159,15 @@ Restart the machine, then log in from another computer with `ssh root@<address>`
 and that password. Choose a good one: anyone on the network can try it. To turn
 SSH off again, `rm /etc/ssh/riscos-sshd` and restart.
 
-## What is on it
+## x86-64 Programs
 
-The RISC OS desktop and applications, most of them ARM programs run through
-emulation, and in `HardDisc4.Demo64-x86` some built as x86-64 code that runs on
-the processor itself:
+The RISC OS desktop and most applications are ARM and run through
+emulation. `HardDisc4.Demo64-x86` has instead programs that are still
+built as RISC OS, but compiled to x86-64 code* so they can run direct
+on the host processor:
+
+* The format is actually x32 which 64-bit but with 32-bit pointers. This should not be
+confused with the -m32 option, which builds 32-bit x86 binaries. 
 
 | Program | |
 |---|---|
@@ -172,9 +176,17 @@ the processor itself:
 | !OpenTTD | OpenTTD 16.0 with OpenGFX, OpenSFX and OpenMSX |
 | !Paint | RISC OS Open's Paint |
 
-An x86-64 program normally runs inside RISC OS. Double-click `LinuxOn` in that
-folder to run the next ones as Linux processes of their own, so the desktop
-keeps multitasking while they compute; `LinuxOff` goes back.
+Operation should be invisible, they show up as regular RISC OS programs in Task Manager
+and interact in expected ways.
+
+Now, double-click `LinuxOn` in that folder to run the programs instead as native Linux applications - again,
+they run as apparent native RISC OS programs, but if you run RiSH (Apps.!RiSH) to access the Linux shell, 
+you can see them running as Linux processes in their own address space. `LinuxOff` goes back.
+
+<p align="center">
+  <img src="screenshots/linux-processes.png" alt="RiSH listing BenchX86 and Paint as Linux processes with ps x" width="70%">
+</p>
+
 
 ## Known limits
 
