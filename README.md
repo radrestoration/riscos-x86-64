@@ -1,0 +1,148 @@
+# RISC OS on Linux for x86-64 PCs
+
+RISC OS 5 as a bootable USB image for ordinary 64-bit Intel and AMD PCs and
+laptops (2010 onwards, BIOS or UEFI). It runs on Debian 13 and Debian's own
+kernel, so graphics, Wi-Fi, Ethernet, sound, USB, touchpads, SATA and NVMe use
+the drivers Linux already has. Start it from the stick, or install it to the
+machine's disk.
+
+This is an **early test release**. Please report what does and doesn't work,
+with the make and model of your machine, in the repository's Issues.
+
+Published by Rad Restoration. Source code is not kept here: see
+[Source and licences](#source-and-licences).
+
+<!-- Screenshots: put PNGs in screenshots/ and show them here, e.g.
+![The desktop](screenshots/desktop.png)
+-->
+
+## What you need
+
+* A 64-bit Intel or AMD PC or laptop.
+* A USB stick of 4 GB or more. **Everything on it will be erased.**
+
+## Getting started
+
+1. Download `riscos-x86_64-usb-<version>.zip` from
+   [Releases](../../releases). `SHA256SUMS` there lists its checksum.
+2. Write it to the stick. [balenaEtcher](https://etcher.balena.io/) takes the
+   zip as it is. With other tools, unzip it first and write the `.img`
+   (Rufus: DD mode). On Linux:
+
+       unzip -p riscos-x86_64-usb-<version>.zip riscos-x86_64-usb.img |
+           sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+
+   Replace `/dev/sdX` with the stick. Check it carefully: `dd` overwrites
+   whatever you name.
+3. Start the machine from the stick, using its boot menu (often F12, Esc or F2
+   at power-on). BIOS ("legacy", "CSM") and UEFI both work, with Secure Boot on
+   or off.
+4. Choose `RISC OS on Linux` from the menu, or wait three seconds. The second
+   entry shows all the kernel's messages, for when something is wrong.
+
+On the first start the system grows to fill the stick. What you save, and the
+Wi-Fi networks you join, stay on it. To set up Wi-Fi, use the network icon or
+the Linux network plug-in in Configure.
+
+## Mouse and keys
+
+| | |
+|---|---|
+| Left button | Select |
+| Middle button (wheel click) | Menu |
+| Right button | Adjust |
+| Touchpad tap: one, two, three fingers | Select, Adjust, Menu |
+| Touchpad, two fingers | scroll |
+| Ctrl+Break or Ctrl+Alt+Backspace | stop a hung RISC OS |
+
+## Installing to the disk
+
+**This erases the whole disk.** It cannot yet install beside another system.
+
+In RISC OS, type `*Linux` for a Linux shell (the first time, it asks you to
+choose a root password), then:
+
+    riscos-install
+
+It lists the disks, asks which one, has you type its name to confirm, and asks
+for a name for the machine and whether to run an SSH server. The disk it makes
+starts by BIOS and by UEFI. Remove the stick and restart.
+
+## Turning on SSH
+
+The SSH server is off on the stick, and on an installed disk unless you said yes
+to `riscos-install`. To turn it on, open `!RiSH` (in Apps), choose "Root shell"
+from its icon bar menu and give the root password (the first time, you choose
+it). Then:
+
+    echo 'PermitRootLogin yes' > /etc/ssh/sshd_config.d/00-riscos.conf
+    touch /etc/ssh/riscos-sshd
+
+Restart the machine, then log in from another computer with `ssh root@<address>`
+and that password. Choose a good one: anyone on the network can try it. To turn
+SSH off again, `rm /etc/ssh/riscos-sshd` and restart.
+
+## What is on it
+
+The RISC OS desktop and applications, most of them ARM programs run through
+emulation, and in `HardDisc4.Demo64-x86` some built as x86-64 code that runs on
+the processor itself:
+
+| Program | |
+|---|---|
+| !BenchX86, !BenchARM | the same benchmark built both ways |
+| !NetSurf | web browser |
+| !OpenTTD | OpenTTD 16.0 with OpenGFX, OpenSFX and OpenMSX |
+| !Paint | RISC OS Open's Paint |
+
+An x86-64 program normally runs inside RISC OS. Double-click `LinuxOn` in that
+folder to run the next ones as Linux processes of their own, so the desktop
+keeps multitasking while they compute; `LinuxOff` goes back.
+
+## Known limits
+
+* Installing beside another system, or into an existing partition, is not
+  supported.
+* The installer can't use more than 2 TB of a disk.
+* No hibernation.
+* Configure's Updates has no x86-64 packages yet.
+* Running x86-64 programs as Linux processes is the newer of the two ways, and
+  some things may misbehave there.
+
+## Source and licences
+
+The image contains free and open-source software, each part under its own
+licence. The licence texts are in the `LICENCES` folder on the stick's first
+partition and in `HardDisc4.Documents.Licences`.
+
+* [riscos-linux](https://github.com/radrestoration/riscos-linux): the Linux
+  side, RISC OS modules, the QEMU changes, the image build and the installer
+* [riscos-rolpkg](https://github.com/radrestoration/riscos-rolpkg): the RISC OS
+  packages
+* [riscos-crossdev](https://github.com/radrestoration/riscos-crossdev): the
+  compiler and libraries
+* [riscos-recipes](https://github.com/radrestoration/riscos-recipes): the
+  x86-64 ports of OpenTTD, NetSurf and others
+
+## Credits
+
+This builds on [RISC OS on Linux](https://github.com/adyoull/riscos-linux) by
+Andrew Youll, which in turn builds on Timothy Baldwin's
+[Linux port of RISC OS](https://github.com/TimothyEBaldwin/RISC_OS_Linux_Source).
+RISC OS is from [RISC OS Open](https://www.riscosopen.org/). The x86-64 image
+is published by Rad Restoration.
+
+## Making a release
+
+For maintainers. Needs a `riscos-linux` checkout beside this one (or
+`RISCOS_LINUX=...`) with its image built and tested, and a
+[rad-tools](https://github.com/radrestoration/rad-tools) checkout
+(`RAD_TOOLS=...`, which may go in `tools.cfg`).
+
+    make zip                     # build/riscos-x86_64-usb.zip
+    make check-release
+    make publish TAG=v0.1.0      # DRY=1 to preview
+
+`make zip` takes the image as built, turns off the development login (sshd at boot,
+with a known root password) and zips the result. It does not rebuild the image.
+Release notes are that tag's section of `CHANGELOG.md`.
